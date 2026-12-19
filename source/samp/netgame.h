@@ -49,6 +49,7 @@ class CNetGame
 		static void ApplyHooks();
 		
 		void Packet_VehicleSync(Packet *packet);
+		void Packet_ConnectionLost(Packet *packet);
 		
 		CPools *GetPools();
 };

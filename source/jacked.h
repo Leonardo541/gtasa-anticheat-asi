@@ -49,8 +49,10 @@ class CJacked : public CRefCount
 	private:
 		uint16_t		m_playerid;
 		char			m_playername[24 + 1];
+		bool			m_player_disconnected;
 		uint16_t		m_driverid;
 		char			m_drivername[24 + 1];
+		bool			m_driver_disconnected;
 		float			m_teleport_dist;
 		float			m_teleport_up_z;
 		float			m_health;
@@ -69,12 +71,17 @@ class CJacked : public CRefCount
 		
 		void Draw(CFontRender *fontrender, POINT position, time_t rawtime);
 		
+		bool IsSamePlayer(uint16_t playerid, const char *playername);
+		bool IsSameDriver(uint16_t driverid, const char *drivername);
+		
 		bool IsMouseInCloseRect();
 		
 		inline uint16_t GetPlayerId() { return m_playerid; }
 		inline const char *GetPlayerName() { return m_playername; }
+		inline bool GetPlayerDisconnected() { return m_player_disconnected; }
 		inline uint16_t GetDriverId() { return m_driverid; }
 		inline const char *GetDriverName() { return m_drivername; }
+		inline bool GetDriverDisconnected() { return m_driver_disconnected; }
 		inline float GetTeleportDist() { return m_teleport_dist; }
 		inline float GetTeleportUpZ() { return m_teleport_up_z; }
 		inline float GetHealth() { return m_health; }
@@ -85,4 +92,7 @@ class CJacked : public CRefCount
 		inline uint32_t GetCounter() { return m_counter; }
 		inline time_t GetRawtime() { return m_rawtime; }
 		inline bool GetShowAlert() { return m_show_alert; }
+		
+		inline void SetPlayerDisconnected(bool player_disconnected) { m_player_disconnected = player_disconnected; }
+		inline void SetDriverDisconnected(bool driver_disconnected) { m_driver_disconnected = driver_disconnected; }
 };

@@ -25,6 +25,53 @@
 
 #include "../main.h"
 
+MEMBER_TYPEDEF(CRemotePlayer, int, Destructor_t);
+
+static Destructor_t pfnDestructor = NULL;
+
+void CRemotePlayer::ApplyHooks()
+{
+	if(samp_version == SAMP_VERSION_037)
+	{
+		MEMBER_CALL(samp_address + 0x00010A7E, CRemotePlayer, Destructor);
+	}
+	else if(samp_version == SAMP_VERSION_037_R5)
+	{
+		MEMBER_CALL(samp_address + 0x00013F8E, CRemotePlayer, Destructor);
+	}
+	else if(samp_version == SAMP_VERSION_03DL_R1)
+	{
+		MEMBER_CALL(samp_address + 0x00013E3E, CRemotePlayer, Destructor);
+	}
+}
+
+void CRemotePlayer::Destructor()
+{
+	int max_rows = config.GetPtr()->GetJackedMaxRows();
+	
+	if(max_rows > 0)
+	{
+		uint16_t playerid = GetPlayerId();
+		
+		for(std::vector<CRefPtr<CJacked>>::iterator it = jacked_list.begin(); it != jacked_list.end(); it++)
+		{
+			CRefPtr<CJacked> jacked = *it;
+			
+			if(jacked.GetPtr()->GetPlayerId() == playerid && !jacked.GetPtr()->GetPlayerDisconnected())
+			{
+				jacked.GetPtr()->SetPlayerDisconnected(true);
+			}
+			
+			if(jacked.GetPtr()->GetDriverId() == playerid && !jacked.GetPtr()->GetDriverDisconnected())
+			{
+				jacked.GetPtr()->SetDriverDisconnected(true);
+			}
+		}
+	}
+	
+	METHOD_CALL(this, pfnDestructor);
+}
+
 CPlayerPed *CRemotePlayer::GetPlayerPed()
 {
 	if(samp_version == SAMP_VERSION_037)

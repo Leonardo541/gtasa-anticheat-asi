@@ -26,22 +26,27 @@
 #include "../main.h"
 
 MEMBER_TYPEDEF(CNetGame, void, Packet_VehicleSync_t, Packet *);
+MEMBER_TYPEDEF(CNetGame, void, Packet_ConnectionLost_t, Packet *);
 
 static Packet_VehicleSync_t pfnPacket_VehicleSync = NULL;
+static Packet_ConnectionLost_t pfnPacket_ConnectionLost = NULL;
 
 void CNetGame::ApplyHooks()
 {
 	if(samp_version == SAMP_VERSION_037)
 	{
 		MEMBER_CALL(samp_address + 0x0000ADCA, CNetGame, Packet_VehicleSync);
+		MEMBER_CALL(samp_address + 0x0000AE6E, CNetGame, Packet_ConnectionLost);
 	}
 	else if(samp_version == SAMP_VERSION_037_R5)
 	{
 		MEMBER_CALL(samp_address + 0x0000B2B6, CNetGame, Packet_VehicleSync);
+		MEMBER_CALL(samp_address + 0x0000B35A, CNetGame, Packet_ConnectionLost);
 	}
 	else if(samp_version == SAMP_VERSION_03DL_R1)
 	{
 		MEMBER_CALL(samp_address + 0x0000AF97, CNetGame, Packet_VehicleSync);
+		MEMBER_CALL(samp_address + 0x0000B03B, CNetGame, Packet_ConnectionLost);
 	}
 }
 
@@ -147,7 +152,7 @@ void CNetGame::Packet_VehicleSync(Packet *packet)
 									{
 										CRefPtr<CJacked> jacked = *it;
 										
-										if(jacked.GetPtr()->GetPlayerId() == playerid && jacked.GetPtr()->GetDriverId() == driverid)
+										if(jacked.GetPtr()->IsSamePlayer(playerid, playername) && jacked.GetPtr()->IsSameDriver(driverid, drivername))
 										{
 											if(jacked.GetPtr()->GetShowAlert())
 												show_alert = true;
@@ -212,6 +217,24 @@ void CNetGame::Packet_VehicleSync(Packet *packet)
 	}
 	
 	METHOD_CALL(this, pfnPacket_VehicleSync, packet);
+}
+
+void CNetGame::Packet_ConnectionLost(Packet *packet)
+{
+	int max_rows = config.GetPtr()->GetJackedMaxRows();
+	
+	if(max_rows > 0)
+	{
+		for(std::vector<CRefPtr<CJacked>>::iterator it = jacked_list.begin(); it != jacked_list.end(); it++)
+		{
+			CRefPtr<CJacked> jacked = *it;
+			
+			jacked.GetPtr()->SetPlayerDisconnected(true);
+			jacked.GetPtr()->SetDriverDisconnected(true);
+		}
+	}
+	
+	METHOD_CALL(this, pfnPacket_ConnectionLost, packet);
 }
 
 CPools *CNetGame::GetPools()

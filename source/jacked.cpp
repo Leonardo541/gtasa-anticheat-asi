@@ -29,8 +29,10 @@ CJacked::CJacked(uint16_t playerid, const char *playername, uint16_t driverid, c
 {
 	m_playerid = playerid;
 	strcpy(m_playername, playername);
+	m_player_disconnected = false;
 	m_driverid = driverid;
 	strcpy(m_drivername, drivername);
+	m_driver_disconnected = false;
 	m_teleport_dist = teleport_dist;
 	m_teleport_up_z = teleport_up_z;
 	m_health = health;
@@ -67,7 +69,7 @@ void CJacked::Draw(CFontRender *fontrender, POINT position, time_t rawtime)
 	rect.right = rect.left + JACKED_PLAYERNAME_WIDTH;
 	
 	snprintf(text, 256, "[%u] %s", m_playerid, m_playername);
-	fontrender->DrawText(text, &rect, DT_NOCLIP | DT_LEFT | DT_VCENTER, 0xFFFFFFFF, true, true);
+	fontrender->DrawText(text, &rect, DT_SINGLELINE | DT_LEFT | DT_VCENTER, 0xFFFFFFFF, true, true, m_player_disconnected);
 	
 	if(config.GetPtr()->GetJackedShowAll())
 	{
@@ -75,7 +77,7 @@ void CJacked::Draw(CFontRender *fontrender, POINT position, time_t rawtime)
 		rect.right = rect.left + JACKED_DRIVERNAME_WIDTH;
 		
 		snprintf(text, 256, "[%u] %s", m_driverid, m_drivername);
-		fontrender->DrawText(text, &rect, DT_NOCLIP | DT_LEFT | DT_VCENTER, 0xFFFFFFFF, true, true);
+		fontrender->DrawText(text, &rect, DT_SINGLELINE | DT_LEFT | DT_VCENTER, 0xFFFFFFFF, true, true, m_driver_disconnected);
 	}
 	
 	rect.left = rect.right + CELL_SPACING_HORIZONTAL;
@@ -145,6 +147,30 @@ void CJacked::Draw(CFontRender *fontrender, POINT position, time_t rawtime)
 		}
 		
 		DRAW_TEXTURE(alert_texture, JACKED_TEXTURE_WIDTH);
+	}
+}
+
+bool CJacked::IsSamePlayer(uint16_t playerid, const char *playername)
+{
+	if(m_player_disconnected)
+	{
+		return strcmp(m_playername, playername) == 0;
+	}
+	else
+	{
+		return m_playerid == playerid;
+	}
+}
+
+bool CJacked::IsSameDriver(uint16_t driverid, const char *drivername)
+{
+	if(m_driver_disconnected)
+	{
+		return strcmp(m_drivername, drivername) == 0;
+	}
+	else
+	{
+		return m_driverid == driverid;
 	}
 }
 

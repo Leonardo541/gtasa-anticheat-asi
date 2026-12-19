@@ -72,7 +72,7 @@ class CFontRender
 		
 		void DrawTexture(IDirect3DTexture9 *texture, RECT *rect, D3DCOLOR color);
 		void DrawTexture(IDirect3DTexture9 *texture, RECT *texture_rect, RECT *rect, D3DCOLOR color);
-		void DrawText(const char *text, RECT *rect, uint32_t format, D3DCOLOR color, bool shadow, bool background);
+		void DrawText(const char *text, RECT *rect, uint32_t format, D3DCOLOR color, bool shadow, bool background, bool icon_disconnected = false);
 		
 		IDirect3DTexture9 *CreateTexture(uint8_t *data, uint32_t size);
 };

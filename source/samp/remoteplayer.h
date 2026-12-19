@@ -49,6 +49,10 @@ class CRemotePlayer
 		MEMBER_END()
 	
 	public:
+		static void ApplyHooks();
+		
+		void Destructor();
+		
 		CPlayerPed *GetPlayerPed();
 		uint16_t GetPlayerId();
 };

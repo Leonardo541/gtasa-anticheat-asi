@@ -30,15 +30,19 @@
 extern IDirect3DTexture9 *blank_texture;
 extern IDirect3DTexture9 *close_texture;
 extern IDirect3DTexture9 *alert_texture;
+extern IDirect3DTexture9 *discd_texture;
 
 extern uint8_t blank_texture_data[];
 extern uint8_t close_texture_data[];
 extern uint8_t alert_texture_data[];
+extern uint8_t discd_texture_data[];
 
 extern uint32_t blank_texture_size;
 extern uint32_t close_texture_size;
 extern uint32_t alert_texture_size;
+extern uint32_t discd_texture_size;
 
 extern RECT blank_texture_rect;
 extern RECT close_texture_rect;
 extern RECT alert_texture_rect;
+extern RECT discd_texture_rect;

@@ -137,7 +137,7 @@ void CFontRender::DrawTexture(IDirect3DTexture9 *texture, RECT *texture_rect, RE
 	m_sprite->SetTransform(&oldmatrix);
 }
 
-void CFontRender::DrawText(const char *text, RECT *rect, uint32_t format, D3DCOLOR color, bool shadow, bool background)
+void CFontRender::DrawText(const char *text, RECT *rect, uint32_t format, D3DCOLOR color, bool shadow, bool background, bool icon_disconnected)
 {
 	if(background)
 	{
@@ -147,13 +147,45 @@ void CFontRender::DrawText(const char *text, RECT *rect, uint32_t format, D3DCOL
 		DrawTexture(blank_texture, rect, 0xAA000000);
 	}
 	
-	rect->left += CELL_PADDING_HORIZONTAL;
-	rect->right -= CELL_PADDING_HORIZONTAL;
-	
-	RenderText(m_sprite, text, rect->left, rect->top, rect->right, rect->bottom, format, color, shadow);
-	
-	rect->left -= CELL_PADDING_HORIZONTAL;
-	rect->right += CELL_PADDING_HORIZONTAL;
+	if(icon_disconnected)
+	{
+		int w = rect->bottom - rect->top;
+		
+		rect->left += CELL_PADDING_HORIZONTAL;
+		rect->right -= CELL_PADDING_HORIZONTAL + w;
+		
+		RenderText(m_sprite, text, rect->left, rect->top, rect->right, rect->bottom, format, color, shadow);
+		
+		rect->left -= CELL_PADDING_HORIZONTAL;
+		rect->right += CELL_PADDING_HORIZONTAL + w;
+		
+		RECT r;
+		
+		r.left = rect->right - w;
+		r.top = rect->top;
+		r.right = rect->right;
+		r.bottom = rect->bottom;
+		
+		r.left += 2;
+		r.top += 2;
+		r.right -= 2;
+		r.bottom -= 2;
+		
+		if(discd_texture == NULL)
+			discd_texture = CreateTexture(discd_texture_data, discd_texture_size);
+		
+		DrawTexture(discd_texture, &discd_texture_rect, &r, 0xFFFFFFFF);
+	}
+	else
+	{
+		rect->left += CELL_PADDING_HORIZONTAL;
+		rect->right -= CELL_PADDING_HORIZONTAL;
+		
+		RenderText(m_sprite, text, rect->left, rect->top, rect->right, rect->bottom, format, color, shadow);
+		
+		rect->left -= CELL_PADDING_HORIZONTAL;
+		rect->right += CELL_PADDING_HORIZONTAL;
+	}
 }
 
 IDirect3DTexture9 *CFontRender::CreateTexture(uint8_t *data, uint32_t size)
