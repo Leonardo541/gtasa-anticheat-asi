@@ -94,14 +94,14 @@ void CCmdWindow::OnRender()
 			fontrender->CalcTextSize(&text_size_4chrs, "YYYY", DT_LEFT);
 			fontrender->CalcTextSize(&text_size_2chrs, "YY", DT_LEFT);
 			
-			text_size_pname.x += 8;
-			text_size_pname.y += 4;
+			text_size_pname.x += CELL_PADDING_HORIZONTAL * 2;
+			text_size_pname.y += CELL_PADDING_VERTICAL * 2;
 			
-			text_size_4chrs.x += 8;
-			text_size_4chrs.y += 4;
+			text_size_4chrs.x += CELL_PADDING_HORIZONTAL * 2;
+			text_size_4chrs.y += CELL_PADDING_VERTICAL * 2;
 			
-			text_size_2chrs.x += 8;
-			text_size_2chrs.y += 4;
+			text_size_2chrs.x += CELL_PADDING_HORIZONTAL * 2;
+			text_size_2chrs.y += CELL_PADDING_VERTICAL * 2;
 			
 			calc_text_size = false;
 		}
@@ -157,7 +157,7 @@ int CCmdWindow::MsgProc(UINT msg, WPARAM wparam, LPARAM lparam)
 					return 0;
 				}
 				
-				position.y -= JACKED_HEIGHT + 4;
+				position.y -= JACKED_HEIGHT + CELL_SPACING_VERTICAL;
 			}
 		}
 	}
@@ -189,7 +189,7 @@ void CCmdWindow::DrawJacked(CFontRender *fontrender)
 		
 		jacked.GetPtr()->Draw(fontrender, position, rawtime);
 		
-		position.y -= JACKED_HEIGHT + 4;
+		position.y -= JACKED_HEIGHT + CELL_SPACING_VERTICAL;
 	}
 	
 	if(clear_jacked_list)

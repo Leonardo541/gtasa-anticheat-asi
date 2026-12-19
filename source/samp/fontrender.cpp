@@ -147,13 +147,13 @@ void CFontRender::DrawText(const char *text, RECT *rect, uint32_t format, D3DCOL
 		DrawTexture(blank_texture, rect, 0xAA000000);
 	}
 	
-	rect->left += 8;
-	rect->right -= 8;
+	rect->left += CELL_PADDING_HORIZONTAL;
+	rect->right -= CELL_PADDING_HORIZONTAL;
 	
 	RenderText(m_sprite, text, rect->left, rect->top, rect->right, rect->bottom, format, color, shadow);
 	
-	rect->left -= 8;
-	rect->right += 8;
+	rect->left -= CELL_PADDING_HORIZONTAL;
+	rect->right += CELL_PADDING_HORIZONTAL;
 }
 
 IDirect3DTexture9 *CFontRender::CreateTexture(uint8_t *data, uint32_t size)

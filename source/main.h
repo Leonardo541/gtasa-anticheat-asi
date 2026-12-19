@@ -32,6 +32,12 @@
 #define WIDTH							(*(int *)0x00C17044)
 #define HEIGHT							(*(int *)0x00C17048)
 
+#define CELL_SPACING_HORIZONTAL			4
+#define CELL_SPACING_VERTICAL			4
+
+#define CELL_PADDING_HORIZONTAL			4
+#define CELL_PADDING_VERTICAL			2
+
 #define POINTER_TO_MEMBER(m, n)			*(uint32_t *)&m = n
 #define MEMBER_TYPEDEF(c, t, m, ...)	typedef t (c::*m)(__VA_ARGS__)
 #define MEMBER_CALL(a, c, f)			{ f##_t pfn = (f##_t)&c::f; Call(a, *(uint32_t *)&pfn, (uint32_t *)&pfn##f); }

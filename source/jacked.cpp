@@ -60,10 +60,10 @@ void CJacked::Draw(CFontRender *fontrender, POINT position, time_t rawtime)
 	
 	rect.left = position.x;
 	rect.top = position.y;
-	rect.right = rect.left - 4;
+	rect.right = rect.left - CELL_SPACING_HORIZONTAL;
 	rect.bottom = rect.top + JACKED_HEIGHT;
 	
-	rect.left = rect.right + 4;
+	rect.left = rect.right + CELL_SPACING_HORIZONTAL;
 	rect.right = rect.left + JACKED_PLAYERNAME_WIDTH;
 	
 	snprintf(text, 256, "[%u] %s", m_playerid, m_playername);
@@ -71,14 +71,14 @@ void CJacked::Draw(CFontRender *fontrender, POINT position, time_t rawtime)
 	
 	if(config.GetPtr()->GetJackedShowAll())
 	{
-		rect.left = rect.right + 4;
+		rect.left = rect.right + CELL_SPACING_HORIZONTAL;
 		rect.right = rect.left + JACKED_DRIVERNAME_WIDTH;
 		
 		snprintf(text, 256, "[%u] %s", m_driverid, m_drivername);
 		fontrender->DrawText(text, &rect, DT_NOCLIP | DT_LEFT | DT_VCENTER, 0xFFFFFFFF, true, true);
 	}
 	
-	rect.left = rect.right + 4;
+	rect.left = rect.right + CELL_SPACING_HORIZONTAL;
 	rect.right = rect.left + JACKED_TELEPORT_DIST_WIDTH;
 	
 	if(m_teleport_dist < 10.0f)
@@ -92,31 +92,31 @@ void CJacked::Draw(CFontRender *fontrender, POINT position, time_t rawtime)
 		fontrender->DrawText(text, &rect, DT_NOCLIP | DT_CENTER | DT_VCENTER, 0xFFFFFFFF, true, true);
 	}
 	
-	rect.left = rect.right + 4;
+	rect.left = rect.right + CELL_SPACING_HORIZONTAL;
 	rect.right = rect.left + JACKED_TELEPORT_UP_Z_WIDTH;
 	
 	snprintf(text, 256, "%.1f", m_teleport_up_z);
 	fontrender->DrawText(text, &rect, DT_NOCLIP | DT_CENTER | DT_VCENTER, 0xFFFFFFFF, true, true);
 		
-	rect.left = rect.right + 4;
+	rect.left = rect.right + CELL_SPACING_HORIZONTAL;
 	rect.right = rect.left + JACKED_HEALTH_WIDTH;
 	
 	snprintf(text, 256, "%.0f%%", percent_health);
 	fontrender->DrawText(text, &rect, DT_NOCLIP | DT_CENTER | DT_VCENTER, 0xFFFFFFFF, true, true);
 	
-	rect.left = rect.right + 4;
+	rect.left = rect.right + CELL_SPACING_HORIZONTAL;
 	rect.right = rect.left + JACKED_HEALTH_DIFF_WIDTH;
 	
 	snprintf(text, 256, "%.0f%%", percent_health_diff);
 	fontrender->DrawText(text, &rect, DT_NOCLIP | DT_CENTER | DT_VCENTER, 0xFFFFFFFF, true, true);
 	
-	rect.left = rect.right + 4;
+	rect.left = rect.right + CELL_SPACING_HORIZONTAL;
 	rect.right = rect.left + JACKED_COUNTER_WIDTH;
 	
 	snprintf(text, 256, "%u", m_counter);
 	fontrender->DrawText(text, &rect, DT_NOCLIP | DT_CENTER | DT_VCENTER, 0xFFFFFFFF, true, true);
 	
-	rect.left = rect.right + 4;
+	rect.left = rect.right + CELL_SPACING_HORIZONTAL;
 	rect.right = rect.left + JACKED_TIME_ELAPSED_WIDTH;
 	
 	m_close_rect = rect;
@@ -135,12 +135,12 @@ void CJacked::Draw(CFontRender *fontrender, POINT position, time_t rawtime)
 	{
 		if(config.GetPtr()->GetJackedPosition().x < 0)
 		{
-			rect.left = position.x - 4 - JACKED_TIME_ELAPSED_WIDTH;
+			rect.left = position.x - CELL_SPACING_HORIZONTAL - JACKED_TIME_ELAPSED_WIDTH;
 			rect.right = rect.left + JACKED_TIME_ELAPSED_WIDTH;
 		}
 		else
 		{
-			rect.left = rect.right + 4;
+			rect.left = rect.right + CELL_SPACING_HORIZONTAL;
 			rect.right = rect.left + JACKED_TIME_ELAPSED_WIDTH;
 		}
 		
