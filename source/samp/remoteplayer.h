@@ -27,6 +27,10 @@
 
 #include "../main.h"
 
+#define PLAYER_STATE_ONFOOT		17
+#define PLAYER_STATE_PASSENGER	18
+#define PLAYER_STATE_DRIVER		19
+
 #pragma pack(push, 1)
 class CRemotePlayer
 {
@@ -34,17 +38,26 @@ class CRemotePlayer
 		MEMBER_BEGIN()
 			MEMBER_BEGIN()
 				MEMBER_VARIABLE_OFFZERO(CPlayerPed *	m_playerped)
+				MEMBER_VARIABLE(0x9,	uint8_t			m_state)
+				MEMBER_VARIABLE(0xA,	uint8_t			m_seatid)
 				MEMBER_VARIABLE(0xAB,	uint16_t		m_playerid)
+				MEMBER_VARIABLE(0xAD,	uint16_t		m_vehicleid)
 			MEMBER_END(v037)
 			
 			MEMBER_BEGIN()
+				MEMBER_VARIABLE(0x10A,	uint8_t			m_state)
+				MEMBER_VARIABLE(0x10B,	uint8_t			m_seatid)
 				MEMBER_VARIABLE(0x1DD,	CPlayerPed *	m_playerped)
 				MEMBER_VARIABLE(0x1E5,	uint16_t		m_playerid)
+				MEMBER_VARIABLE(0x1E7,	uint16_t		m_vehicleid)
 			MEMBER_END(v037_r5)
 			
 			MEMBER_BEGIN()
 				MEMBER_VARIABLE_OFFZERO(uint16_t		m_playerid)
+				MEMBER_VARIABLE(0x2,	uint16_t		m_vehicleid)
 				MEMBER_VARIABLE(0x4,	CPlayerPed *	m_playerped)
+				MEMBER_VARIABLE(0x1A,	uint8_t			m_state)
+				MEMBER_VARIABLE(0x1B,	uint8_t			m_seatid)
 			MEMBER_END(v03dl_r1)
 		MEMBER_END()
 	
@@ -53,7 +66,10 @@ class CRemotePlayer
 		
 		void Destructor();
 		
+		uint8_t GetState();
+		uint8_t GetSeatId();
 		CPlayerPed *GetPlayerPed();
 		uint16_t GetPlayerId();
+		uint16_t GetVehicleId();
 };
 #pragma pack(pop)

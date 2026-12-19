@@ -72,6 +72,42 @@ void CRemotePlayer::Destructor()
 	METHOD_CALL(this, pfnDestructor);
 }
 
+uint8_t CRemotePlayer::GetState()
+{
+	if(samp_version == SAMP_VERSION_037)
+	{
+		return v037.m_state;
+	}
+	else if(samp_version == SAMP_VERSION_037_R5)
+	{
+		return v037_r5.m_state;
+	}
+	else if(samp_version == SAMP_VERSION_03DL_R1)
+	{
+		return v03dl_r1.m_state;
+	}
+	
+	return 0xFF;
+}
+
+uint8_t CRemotePlayer::GetSeatId()
+{
+	if(samp_version == SAMP_VERSION_037)
+	{
+		return v037.m_seatid;
+	}
+	else if(samp_version == SAMP_VERSION_037_R5)
+	{
+		return v037_r5.m_seatid;
+	}
+	else if(samp_version == SAMP_VERSION_03DL_R1)
+	{
+		return v03dl_r1.m_seatid;
+	}
+	
+	return 0xFF;
+}
+
 CPlayerPed *CRemotePlayer::GetPlayerPed()
 {
 	if(samp_version == SAMP_VERSION_037)
@@ -103,6 +139,24 @@ uint16_t CRemotePlayer::GetPlayerId()
 	else if(samp_version == SAMP_VERSION_03DL_R1)
 	{
 		return v03dl_r1.m_playerid;
+	}
+	
+	return 0xFFFF;
+}
+
+uint16_t CRemotePlayer::GetVehicleId()
+{
+	if(samp_version == SAMP_VERSION_037)
+	{
+		return v037.m_vehicleid;
+	}
+	else if(samp_version == SAMP_VERSION_037_R5)
+	{
+		return v037_r5.m_vehicleid;
+	}
+	else if(samp_version == SAMP_VERSION_03DL_R1)
+	{
+		return v03dl_r1.m_vehicleid;
 	}
 	
 	return 0xFFFF;

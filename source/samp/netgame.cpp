@@ -198,6 +198,20 @@ void CNetGame::Packet_VehicleSync(Packet *packet)
 									if(vehicle_health_diff < -200.0f)
 										show_alert = true;
 									
+									if(playerped->m_entity->m_vehicle != NULL && playerped->m_entity->m_vehicle != vehicle->m_entity)
+									{
+										CRemotePlayer *remoteplayer = playerpool->GetRemotePlayer(playerid);
+										
+										if(remoteplayer != NULL)
+										{
+											if(remoteplayer->GetState() == PLAYER_STATE_DRIVER || remoteplayer->GetState() == PLAYER_STATE_PASSENGER)
+											{
+												if(remoteplayer->GetVehicleId() != vehicleid)
+													show_alert = true;
+											}
+										}
+									}
+									
 									CRefPtr<CJacked> jacked = new CJacked(playerid, playername, driverid, drivername, teleport_dist, teleport_up_z, vehicle_health, vehicle_health_diff, old_position, old_up_z, old_health, counter, rawtime, show_alert);
 									
 									jacked_list.push_back(jacked);
