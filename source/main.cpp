@@ -38,6 +38,12 @@ POINT text_size_pname = {0, 0};
 POINT text_size_4chrs = {0, 0};
 POINT text_size_2chrs = {0, 0};
 
+POINT text_size_previously_alerted = {0, 0};
+POINT text_size_teleport_exploit = {0, 0};
+POINT text_size_flipping_exploit = {0, 0};
+POINT text_size_explosion_exploit = {0, 0};
+POINT text_size_from_another_vehicle = {0, 0};
+
 bool calc_text_size = true;
 
 typedef int (__cdecl *EndLoop_t)(void *camera);
@@ -77,17 +83,17 @@ void Initialize()
 	
 	if(config.GetPtr()->GetJackedExamples())
 	{
-		CRefPtr<CJacked> jacked1 = new CJacked(0, "Teleport_Example", 1, "Driver_Name", 500.0f, 1.0f, 1250.0f, 0.0f, vector_t(), 0.0f, 0.0f, 1, time(NULL), true);
+		CRefPtr<CJacked> jacked1 = new CJacked(0, "Teleport_Example", 1, "Driver_Name", 500.0f, 1.0f, 1250.0f, 0.0f, vector_t(), 0.0f, 0.0f, 1, time(NULL), true, JACKED_REASON_TELEPORT_EXPLOIT);
 		jacked1.GetPtr()->SetPlayerDisconnected(true);
 		jacked1.GetPtr()->SetDriverDisconnected(true);
 		jacked_list.push_back(jacked1);
 		
-		CRefPtr<CJacked> jacked2 = new CJacked(0, "Flipping_Example", 1, "Driver_Name", 0.0f, -1.0f, 1250.0f, 0.0f, vector_t(), 0.0f, 0.0f, 1, time(NULL), true);
+		CRefPtr<CJacked> jacked2 = new CJacked(0, "Flipping_Example", 1, "Driver_Name", 0.0f, -1.0f, 1250.0f, 0.0f, vector_t(), 0.0f, 0.0f, 1, time(NULL), true, JACKED_REASON_FLIPPING_EXPLOIT);
 		jacked2.GetPtr()->SetPlayerDisconnected(true);
 		jacked2.GetPtr()->SetDriverDisconnected(true);
 		jacked_list.push_back(jacked2);
 		
-		CRefPtr<CJacked> jacked3 = new CJacked(0, "Explosion_Example", 1, "Driver_Name", 0.0f, 1.0f, 100.0f, -1150.0f, vector_t(), 0.0f, 0.0f, 1, time(NULL), true);
+		CRefPtr<CJacked> jacked3 = new CJacked(0, "Explosion_Example", 1, "Driver_Name", 0.0f, 1.0f, 100.0f, -1150.0f, vector_t(), 0.0f, 0.0f, 1, time(NULL), true, JACKED_REASON_EXPLOSION_EXPLOIT);
 		jacked3.GetPtr()->SetPlayerDisconnected(true);
 		jacked3.GetPtr()->SetDriverDisconnected(true);
 		jacked_list.push_back(jacked3);

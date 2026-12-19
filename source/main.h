@@ -116,6 +116,12 @@ extern POINT text_size_pname;
 extern POINT text_size_4chrs;
 extern POINT text_size_2chrs;
 
+extern POINT text_size_previously_alerted;
+extern POINT text_size_teleport_exploit;
+extern POINT text_size_flipping_exploit;
+extern POINT text_size_explosion_exploit;
+extern POINT text_size_from_another_vehicle;
+
 extern bool calc_text_size;
 
 void Call(uint32_t address, uint32_t function, uint32_t *old);

@@ -147,6 +147,7 @@ void CNetGame::Packet_VehicleSync(Packet *packet)
 									uint32_t counter = 1;
 									
 									bool show_alert = false;
+									uint8_t reason = 0;
 									
 									for(std::vector<CRefPtr<CJacked>>::iterator it = jacked_list.begin(); it != jacked_list.end(); it++)
 									{
@@ -155,7 +156,10 @@ void CNetGame::Packet_VehicleSync(Packet *packet)
 										if(jacked.GetPtr()->IsSamePlayer(playerid, playername) && jacked.GetPtr()->IsSameDriver(driverid, drivername))
 										{
 											if(jacked.GetPtr()->GetShowAlert())
+											{
 												show_alert = true;
+												reason = JACKED_REASON_PREVIOUSLY_ALERTED;
+											}
 											
 											time_t time_elapsed = rawtime - jacked.GetPtr()->GetRawtime();
 											
@@ -178,6 +182,8 @@ void CNetGame::Packet_VehicleSync(Packet *packet)
 												
 												counter = jacked.GetPtr()->GetCounter() + 1;
 												
+												reason = jacked.GetPtr()->GetReason();
+												
 												jacked_list.erase(it);
 												break;
 											}
@@ -187,16 +193,28 @@ void CNetGame::Packet_VehicleSync(Packet *packet)
 									float vehicle_health_diff = vehicle_health - old_health;
 									
 									if(teleport_dist > 20.0f)
+									{
 										show_alert = true;
+										reason |= JACKED_REASON_TELEPORT_EXPLOIT;
+									}
 									
 									if(teleport_up_z <= 0.0f && old_up_z > 0.0f)
+									{
 										show_alert = true;
+										reason |= JACKED_REASON_FLIPPING_EXPLOIT;
+									}
 									
 									if(vehicle_health <= 250.0f && old_health > 250.0f)
+									{
 										show_alert = true;
+										reason |= JACKED_REASON_EXPLOSION_EXPLOIT;
+									}
 									
 									if(vehicle_health_diff < -200.0f)
+									{
 										show_alert = true;
+										reason |= JACKED_REASON_EXPLOSION_EXPLOIT;
+									}
 									
 									if(playerped->m_entity->m_vehicle != NULL && playerped->m_entity->m_vehicle != vehicle->m_entity)
 									{
@@ -207,12 +225,15 @@ void CNetGame::Packet_VehicleSync(Packet *packet)
 											if(remoteplayer->GetState() == PLAYER_STATE_DRIVER || remoteplayer->GetState() == PLAYER_STATE_PASSENGER)
 											{
 												if(remoteplayer->GetVehicleId() != vehicleid)
+												{
 													show_alert = true;
+													reason |= JACKED_REASON_FROM_ANOTHER_VEHICLE;
+												}
 											}
 										}
 									}
 									
-									CRefPtr<CJacked> jacked = new CJacked(playerid, playername, driverid, drivername, teleport_dist, teleport_up_z, vehicle_health, vehicle_health_diff, old_position, old_up_z, old_health, counter, rawtime, show_alert);
+									CRefPtr<CJacked> jacked = new CJacked(playerid, playername, driverid, drivername, teleport_dist, teleport_up_z, vehicle_health, vehicle_health_diff, old_position, old_up_z, old_health, counter, rawtime, show_alert, reason);
 									
 									jacked_list.push_back(jacked);
 									

@@ -25,7 +25,7 @@
 
 #include "main.h"
 
-CJacked::CJacked(uint16_t playerid, const char *playername, uint16_t driverid, const char *drivername, float teleport_dist, float teleport_up_z, float health, float health_diff, const vector_t &old_position, float old_up_z, float old_health, uint32_t counter, time_t rawtime, bool show_alert) : CRefCount(), m_old_position(old_position)
+CJacked::CJacked(uint16_t playerid, const char *playername, uint16_t driverid, const char *drivername, float teleport_dist, float teleport_up_z, float health, float health_diff, const vector_t &old_position, float old_up_z, float old_health, uint32_t counter, time_t rawtime, bool show_alert, uint8_t reason) : CRefCount(), m_old_position(old_position)
 {
 	m_playerid = playerid;
 	strcpy(m_playername, playername);
@@ -42,11 +42,17 @@ CJacked::CJacked(uint16_t playerid, const char *playername, uint16_t driverid, c
 	m_counter = counter;
 	m_rawtime = rawtime;
 	m_show_alert = show_alert;
+	m_reason = reason;
 	
 	m_close_rect.left = 0;
 	m_close_rect.top = 0;
 	m_close_rect.right = 0;
 	m_close_rect.bottom = 0;
+	
+	m_alert_rect.left = 0;
+	m_alert_rect.top = 0;
+	m_alert_rect.right = 0;
+	m_alert_rect.bottom = 0;
 }
 
 void CJacked::Draw(CFontRender *fontrender, POINT position, time_t rawtime)
@@ -133,21 +139,94 @@ void CJacked::Draw(CFontRender *fontrender, POINT position, time_t rawtime)
 		fontrender->DrawText(text, &rect, DT_NOCLIP | DT_CENTER | DT_VCENTER, 0xFFFFFFFF, true, true);
 	}
 	
-	if(m_show_alert && (rawtime % 2) == 1)
+	if(m_show_alert)
 	{
 		if(config.GetPtr()->GetJackedPosition().x < 0)
 		{
-			rect.left = position.x - CELL_SPACING_HORIZONTAL - JACKED_TIME_ELAPSED_WIDTH;
-			rect.right = rect.left + JACKED_TIME_ELAPSED_WIDTH;
+			rect.left = position.x - CELL_SPACING_HORIZONTAL - JACKED_TEXTURE_WIDTH;
+			rect.right = rect.left + JACKED_TEXTURE_WIDTH;
 		}
 		else
 		{
 			rect.left = rect.right + CELL_SPACING_HORIZONTAL;
-			rect.right = rect.left + JACKED_TIME_ELAPSED_WIDTH;
+			rect.right = rect.left + JACKED_TEXTURE_WIDTH;
 		}
 		
-		DRAW_TEXTURE(alert_texture, JACKED_TEXTURE_WIDTH);
+		m_alert_rect = rect;
+		
+		if((rawtime % 2) == 1)
+		{
+			DRAW_TEXTURE(alert_texture, JACKED_TEXTURE_WIDTH);
+		}
 	}
+}
+
+void CJacked::DrawReason(CFontRender *fontrender)
+{
+	static char text[256 + 1];
+	
+	text[0] = '\0';
+	
+	POINT size = {0, 0};
+	
+	#define ADD_REASON(r, t, s)				\
+	if((m_reason & r) != 0)					\
+	{										\
+		strcpy(text + strlen(text), t);		\
+											\
+		if(size.x < s.x)					\
+			size.x = s.x;					\
+											\
+		size.y += s.y;						\
+	}
+	
+	ADD_REASON(JACKED_REASON_PREVIOUSLY_ALERTED,   "- Previously alerted\r\n",   text_size_previously_alerted);
+	ADD_REASON(JACKED_REASON_TELEPORT_EXPLOIT,     "- Teleport exploit\r\n",     text_size_teleport_exploit);
+	ADD_REASON(JACKED_REASON_FLIPPING_EXPLOIT,     "- Flipping exploit\r\n",     text_size_flipping_exploit);
+	ADD_REASON(JACKED_REASON_EXPLOSION_EXPLOIT,    "- Explosion exploit\r\n",    text_size_explosion_exploit);
+	ADD_REASON(JACKED_REASON_FROM_ANOTHER_VEHICLE, "- From another vehicle\r\n", text_size_from_another_vehicle);
+	
+	size.x += CELL_PADDING_HORIZONTAL * 2;
+	size.y += CELL_PADDING_VERTICAL * 2;
+	
+	RECT rect;
+	
+	rect.left = mouse_position.x;
+	rect.top = mouse_position.y;
+	rect.right = mouse_position.x;
+	rect.bottom = mouse_position.y;
+	
+	if(config.GetPtr()->GetJackedPosition().x < 0)
+	{
+		rect.left -= size.x;
+	}
+	else
+	{
+		rect.right += size.x;
+	}
+	
+	rect.top -= size.y;
+	
+	#define CHECK_POSITION(x1, x2, max)		\
+	if(x1 < 0)								\
+	{										\
+		int w = x2 - x1;					\
+											\
+		x1 = 0;								\
+		x2 = w;								\
+	}										\
+	else if(x2 > max)						\
+	{										\
+		int w = x2 - x1;					\
+											\
+		x1 = max - w;						\
+		x2 = max;							\
+	}
+	
+	CHECK_POSITION(rect.left, rect.right,  WIDTH);
+	CHECK_POSITION(rect.top,  rect.bottom, HEIGHT);
+	
+	fontrender->DrawText(text, &rect, DT_NOCLIP | DT_LEFT | DT_VCENTER, 0xFFFFFFFF, true, true);
 }
 
 bool CJacked::IsSamePlayer(uint16_t playerid, const char *playername)
@@ -177,4 +256,9 @@ bool CJacked::IsSameDriver(uint16_t driverid, const char *drivername)
 bool CJacked::IsMouseInCloseRect()
 {
 	return m_close_rect.left <= mouse_position.x && mouse_position.x < m_close_rect.right && m_close_rect.top <= mouse_position.y && mouse_position.y < m_close_rect.bottom;
+}
+
+bool CJacked::IsMouseInAlertRect()
+{
+	return m_alert_rect.left <= mouse_position.x && mouse_position.x < m_alert_rect.right && m_alert_rect.top <= mouse_position.y && mouse_position.y < m_alert_rect.bottom;
 }

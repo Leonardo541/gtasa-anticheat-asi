@@ -42,6 +42,12 @@
 
 #define JACKED_HEIGHT				(text_size_2chrs.y)
 
+#define JACKED_REASON_PREVIOUSLY_ALERTED	1
+#define JACKED_REASON_TELEPORT_EXPLOIT		2
+#define JACKED_REASON_FLIPPING_EXPLOIT		4
+#define JACKED_REASON_EXPLOSION_EXPLOIT		8
+#define JACKED_REASON_FROM_ANOTHER_VEHICLE	16
+
 class CJacked : public CRefCount
 {
 	NO_COPY_OBJECT(CJacked);
@@ -63,18 +69,22 @@ class CJacked : public CRefCount
 		uint32_t		m_counter;
 		time_t			m_rawtime;
 		bool			m_show_alert;
+		uint8_t			m_reason;
 		
 		RECT			m_close_rect;
+		RECT			m_alert_rect;
 	
 	public:
-		CJacked(uint16_t playerid, const char *playername, uint16_t driverid, const char *drivername, float teleport_dist, float teleport_up_z, float health, float health_diff, const vector_t &old_position, float old_up_z, float old_health, uint32_t counter, time_t rawtime, bool show_alert);
+		CJacked(uint16_t playerid, const char *playername, uint16_t driverid, const char *drivername, float teleport_dist, float teleport_up_z, float health, float health_diff, const vector_t &old_position, float old_up_z, float old_health, uint32_t counter, time_t rawtime, bool show_alert, uint8_t reason);
 		
 		void Draw(CFontRender *fontrender, POINT position, time_t rawtime);
+		void DrawReason(CFontRender *fontrender);
 		
 		bool IsSamePlayer(uint16_t playerid, const char *playername);
 		bool IsSameDriver(uint16_t driverid, const char *drivername);
 		
 		bool IsMouseInCloseRect();
+		bool IsMouseInAlertRect();
 		
 		inline uint16_t GetPlayerId() { return m_playerid; }
 		inline const char *GetPlayerName() { return m_playername; }
@@ -92,6 +102,7 @@ class CJacked : public CRefCount
 		inline uint32_t GetCounter() { return m_counter; }
 		inline time_t GetRawtime() { return m_rawtime; }
 		inline bool GetShowAlert() { return m_show_alert; }
+		inline uint8_t GetReason() { return m_reason; }
 		
 		inline void SetPlayerDisconnected(bool player_disconnected) { m_player_disconnected = player_disconnected; }
 		inline void SetDriverDisconnected(bool driver_disconnected) { m_driver_disconnected = driver_disconnected; }

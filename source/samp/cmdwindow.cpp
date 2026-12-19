@@ -103,6 +103,12 @@ void CCmdWindow::OnRender()
 			text_size_2chrs.x += CELL_PADDING_HORIZONTAL * 2;
 			text_size_2chrs.y += CELL_PADDING_VERTICAL * 2;
 			
+			fontrender->CalcTextSize(&text_size_previously_alerted, "- Previously alerted", DT_LEFT);
+			fontrender->CalcTextSize(&text_size_teleport_exploit, "- Teleport exploit", DT_LEFT);
+			fontrender->CalcTextSize(&text_size_flipping_exploit, "- Flipping exploit", DT_LEFT);
+			fontrender->CalcTextSize(&text_size_explosion_exploit, "- Explosion exploit", DT_LEFT);
+			fontrender->CalcTextSize(&text_size_from_another_vehicle, "- From another vehicle", DT_LEFT);
+			
 			calc_text_size = false;
 		}
 		
@@ -173,6 +179,8 @@ void CCmdWindow::DrawJacked(CFontRender *fontrender)
 	time_t rawtime;
 	time(&rawtime);
 	
+	CRefPtr<CJacked> jacked_reason;
+	
 	bool clear_jacked_list = false;
 	
 	for(std::vector<CRefPtr<CJacked>>::reverse_iterator it = jacked_list.rbegin(); it != jacked_list.rend(); it++)
@@ -189,7 +197,18 @@ void CCmdWindow::DrawJacked(CFontRender *fontrender)
 		
 		jacked.GetPtr()->Draw(fontrender, position, rawtime);
 		
+		if(m_enable)
+		{
+			if(jacked.GetPtr()->GetShowAlert() && jacked.GetPtr()->IsMouseInAlertRect())
+				jacked_reason = jacked;
+		}
+		
 		position.y -= JACKED_HEIGHT + CELL_SPACING_VERTICAL;
+	}
+	
+	if(jacked_reason.GetPtr() != NULL)
+	{
+		jacked_reason.GetPtr()->DrawReason(fontrender);
 	}
 	
 	if(clear_jacked_list)
